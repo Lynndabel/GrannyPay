@@ -24,25 +24,20 @@ contract DeployScript is Script {
         console.log("WalletFactory:", address(walletFactory));
         console.log("SmartWallet Implementation:", walletFactory.smartWalletImplementation());
         
-        // 3. Deploy sample SmartWallet
-        console.log("3. Deploying sample SmartWallet...");
-        SmartWallet sampleWallet = new SmartWallet(address(userRegistry));
-        console.log("Sample SmartWallet:", address(sampleWallet));
-        
-        // 4. Deploy PaymentProcessor
-        console.log("4. Deploying PaymentProcessor...");
+        // 3. Deploy PaymentProcessor using the factory or implementation address
+        console.log("3. Deploying PaymentProcessor...");
         PaymentProcessor paymentProcessor = new PaymentProcessor(
-            address(sampleWallet),
+            address(walletFactory), // Use factory address instead of sample wallet
             address(userRegistry)
         );
         console.log("PaymentProcessor:", address(paymentProcessor));
         
-        // 5. Set deployment fee
-        console.log("5. Setting deployment fee...");
+        // 4. Set deployment fee
+        console.log("4. Setting deployment fee...");
         walletFactory.setDeploymentFee(1000000000000000); // 0.001 ETH
         
-        // 6. Reserve usernames
-        console.log("6. Reserving usernames...");
+        // 5. Reserve usernames
+        console.log("5. Reserving usernames...");
         string[] memory usernames = new string[](8);
         usernames[0] = "admin";
         usernames[1] = "root";
@@ -54,13 +49,16 @@ contract DeployScript is Script {
         usernames[7] = "bot";
         userRegistry.reserveUsernames(usernames);
         
+        // 6. Optional: Create a sample wallet through the factory
+        console.log("6. Creating sample wallet through factory...");
+        // This would be done by calling walletFactory.createWallet() if needed
+        
         vm.stopBroadcast();
         
         console.log("\n=== ALL DEPLOYED ===");
         console.log("UserRegistry:", address(userRegistry));
         console.log("WalletFactory:", address(walletFactory));
         console.log("SmartWallet Implementation:", walletFactory.smartWalletImplementation());
-        console.log("Sample SmartWallet:", address(sampleWallet));
         console.log("PaymentProcessor:", address(paymentProcessor));
     }
 }

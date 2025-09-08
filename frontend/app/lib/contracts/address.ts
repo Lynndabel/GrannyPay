@@ -44,29 +44,27 @@ const STATIC_ADDRESSES: Addresses = {
 export const CONTRACT_ADDRESSES: Addresses = STATIC_ADDRESSES
   
   // Network configuration
-  export const MANTLE_TESTNET_CONFIG = {
-    id: 5003,
-    name: 'Mantle Sepolia Testnet',
-    network: 'mantle-sepolia-testnet',
+  export const SOMNIA_TESTNET_CONFIG = {
+    id: 50312,
+    name: 'Somnia Testnet',
+    network: 'somnia-testnet',
     nativeCurrency: {
       decimals: 18,
-      name: 'Mantle',
-      symbol: 'MNT',
+      name: 'Somnia',
+      symbol: 'STT',
     },
     rpcUrls: {
       default: {
-        http: ['https://rpc.sepolia.mantle.xyz'],
-        webSocket: ['wss://ws.sepolia.mantle.xyz'],
+        http: ['https://dream-rpc.somnia.network'],
       },
       public: {
-        http: ['https://rpc.sepolia.mantle.xyz'],
-        webSocket: ['wss://ws.sepolia.mantle.xyz'],
+        http: ['https://dream-rpc.somnia.network'],
       },
     },
     blockExplorers: {
       default: {
-        name: 'Mantle Sepolia Explorer',
-        url: 'https://explorer.sepolia.mantle.xyz',
+        name: 'Somnia Explorer',
+        url: 'https://shannon-explorer.somnia.network',
       },
     },
     testnet: true,
@@ -79,15 +77,15 @@ export const CONTRACT_ADDRESSES: Addresses = STATIC_ADDRESSES
   // USDT: '0x...' as `0x${string}`,
   // DAI:  '0x...' as `0x${string}`,
   export const TOKEN_ADDRESSES = {
-    USDC: '0xAcab8129E2cE587fD203FD770ec9ECAFA2C88080' as `0x${string}`, // Official USDC on Mantle Sepolia
-    USDT: '0x201EBa5CC46D216Ce6DC03F6a759e8E766e956aE' as `0x${string}`, // Official USDT on Mantle Sepolia
+    USDC: '0x0000000000000000000000000000000000000000' as `0x${string}`,
+    USDT: '0x0000000000000000000000000000000000000000' as `0x${string}`,
   } as const
   
   // Contract deployment info
   export const DEPLOYMENT_INFO = {
-    network: 'mantle-sepolia-testnet',
-    deployedAt: '2025-08-15T12:14:00Z',
-    deployer: '0x8B54d7BAB53a61F4923E00C9f1CCfd999CC92d33',
+    network: 'somnia-testnet',
+    deployedAt: '',
+    deployer: '',
     version: '1.0.0',
   } as const
   
@@ -111,14 +109,14 @@ export const CONTRACT_ADDRESSES: Addresses = STATIC_ADDRESSES
   
   // Utility function to get explorer URL for a given chain ID
   export function getExplorerUrl(chainId: number): string {
-    if (chainId === MANTLE_TESTNET_CONFIG.id) {
-      return MANTLE_TESTNET_CONFIG.blockExplorers.default.url
+    if (chainId === SOMNIA_TESTNET_CONFIG.id) {
+      return SOMNIA_TESTNET_CONFIG.blockExplorers.default.url
     }
     return 'https://etherscan.io'
   }
   
   // Utility function to get explorer URL for a given address
   export function getExplorerAddressUrl(address: string, chainId: number): string {
-    const baseUrl = MANTLE_TESTNET_CONFIG.blockExplorers.default.url
+    const baseUrl = SOMNIA_TESTNET_CONFIG.blockExplorers.default.url
     return `${baseUrl}/address/${address}`
   }
