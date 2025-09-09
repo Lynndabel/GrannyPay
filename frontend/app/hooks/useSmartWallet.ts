@@ -6,6 +6,7 @@ import { smartWalletService } from '@/lib/contracts/contracts'
 import { getPricesWithChange, formatFiat } from '@/lib/prices/priceService'
 
 import { getTokenAddress, getContractAddress } from '@/lib/contracts/address'
+import { isValidAddress } from '@/lib/utils'
 import toast from 'react-hot-toast'
 
 // Types
@@ -462,9 +463,10 @@ export function useSendPayment() {
   const [loading, setLoading] = useState(false)
 
   const sendPayment = useCallback(async (
-    identifier: string,
+    recipient: string,
     amount: string,
-    token: 'STT' | 'USDC' | 'USDT' = 'STT'
+    token: 'STT' | 'USDC' | 'USDT' = 'STT',
+    recipientType?: 'address' | 'phone' | 'username'
   ) => {
     if (!userAddress || !smartWalletAddress) throw new Error('Wallet not initialized')
 
@@ -475,13 +477,18 @@ export function useSendPayment() {
       console.log('💸 Smart wallet address being used:', smartWalletAddress)
       console.log('💸 Expected SmartWallet contract:', getContractAddress('SMART_WALLET'))
       console.log('💸 Are they the same?', smartWalletAddress === getContractAddress('SMART_WALLET'))
-      console.log('💸 Payment details:', { identifier, amount, token })
+      console.log('💸 Payment details:', { recipient, amount, token })
       
-      // Check if recipient identifier exists and is registered
-      const isIdentifierAvailable = await smartWalletService.isIdentifierAvailable(identifier)
-      if (isIdentifierAvailable) {
-        // If identifier is available, it means it's NOT registered, so we can't send to it
-        throw new Error(`Recipient identifier "${identifier}" is not registered. Please ask them to register first.`)
+      // Determine if this is a direct payment to address or identifier-based payment
+      const isDirectPayment = recipientType === 'address' || isValidAddress(recipient)
+      
+      if (!isDirectPayment) {
+        // Check if recipient identifier exists and is registered
+        const isIdentifierAvailable = await smartWalletService.isIdentifierAvailable(recipient)
+        if (isIdentifierAvailable) {
+          // If identifier is available, it means it's NOT registered, so we can't send to it
+          throw new Error(`Recipient identifier "${recipient}" is not registered. Please ask them to register first.`)
+        }
       }
       
       let txHash: Address
@@ -503,61 +510,75 @@ export function useSendPayment() {
         
         console.log('User wallet balance check passed')
         
-        // Check if recipient exists in UserRegistry
-        try {
-          const recipientWallet = await smartWalletService.getWalletByIdentifier(identifier)
-          console.log('Recipient wallet address:', recipientWallet)
-          
-          if (recipientWallet === '0x0000000000000000000000000000000000000000') {
-            throw new Error(`Recipient identifier "${identifier}" is not registered in UserRegistry`)
-          }
+        if (isDirectPayment) {
+          console.log('Sending direct payment to address:', recipient)
           
           // Check if recipient is the same as sender
-          if (recipientWallet.toLowerCase() === userAddress.toLowerCase()) {
+          if (recipient.toLowerCase() === userAddress.toLowerCase()) {
             throw new Error(`Cannot send payment to yourself`)
           }
           
           // Check if recipient is the smart wallet contract itself
-          if (recipientWallet.toLowerCase() === smartWalletAddress.toLowerCase()) {
+          if (recipient.toLowerCase() === smartWalletAddress.toLowerCase()) {
             throw new Error(`Cannot send payment to the smart wallet contract`)
           }
           
-          console.log('Recipient validation passed')
-        } catch (error) {
-          console.error('Error checking recipient:', error)
-          throw new Error(`Failed to verify recipient: ${error instanceof Error ? error.message : 'Unknown error'}`)
-        }
-        
-        // Check if user has any identifiers to prevent self-payment
-        try {
-          const userIdentifiers = await smartWalletService.getIdentifiersByWallet(userAddress)
-          console.log('User identifiers:', userIdentifiers)
+          txHash = await smartWalletService.sendDirectPayment(
+            smartWalletAddress,
+            recipient as Address,
+            amountWei,
+            userAddress
+          )
+        } else {
+          console.log('Sending identifier-based payment to:', recipient)
           
-          if (userIdentifiers.includes(identifier)) {
-            throw new Error(`Cannot send payment to your own identifier "${identifier}"`)
+          // Check if recipient exists in UserRegistry
+          try {
+            const recipientWallet = await smartWalletService.getWalletByIdentifier(recipient)
+            console.log('Recipient wallet address:', recipientWallet)
+            
+            if (recipientWallet === '0x0000000000000000000000000000000000000000') {
+              throw new Error(`Recipient identifier "${recipient}" is not registered in UserRegistry`)
+            }
+            
+            // Check if recipient is the same as sender
+            if (recipientWallet.toLowerCase() === userAddress.toLowerCase()) {
+              throw new Error(`Cannot send payment to yourself`)
+            }
+            
+            // Check if recipient is the smart wallet contract itself
+            if (recipientWallet.toLowerCase() === smartWalletAddress.toLowerCase()) {
+              throw new Error(`Cannot send payment to the smart wallet contract`)
+            }
+            
+            console.log('Recipient validation passed')
+          } catch (error) {
+            console.error('Error checking recipient:', error)
+            throw new Error(`Failed to verify recipient: ${error instanceof Error ? error.message : 'Unknown error'}`)
           }
           
-          console.log('Self-payment check passed')
-        } catch (error) {
-          console.error('Error checking user identifiers:', error)
-          // Don't throw here, just log the warning
-          console.warn('Could not verify user identifiers, proceeding with caution')
+          // Check if user has any identifiers to prevent self-payment
+          try {
+            const userIdentifiers = await smartWalletService.getIdentifiersByWallet(userAddress)
+            console.log('User identifiers:', userIdentifiers)
+            
+            if (userIdentifiers.includes(recipient)) {
+              throw new Error(`Cannot send payment to your own identifier "${recipient}"`)
+            }
+            
+            console.log('Self-payment check passed')
+          } catch (error) {
+            console.error('Error checking user identifiers:', error)
+            console.warn('Could not verify user identifiers, proceeding with caution')
+          }
+          
+          txHash = await smartWalletService.sendPayment(
+            smartWalletAddress,
+            recipient,
+            amountWei,
+            userAddress
+          )
         }
-        
-        console.log('All pre-flight checks passed, proceeding with payment...')
-        console.log('Using smart wallet address:', smartWalletAddress)
-        console.log('Main smart wallet contract address:', getContractAddress('SMART_WALLET'))
-        console.log('User registry address:', getContractAddress('USER_REGISTRY'))
-        
-        // Use the user's individual smart wallet address, not the main contract
-        // The sendPayment function should read balances from the user's wallet
-        
-        txHash = await smartWalletService.sendPayment(
-          smartWalletAddress,
-          identifier,
-          amountWei,
-          userAddress
-        )
         console.log('Payment transaction hash:', txHash)
       } else {
         // Handle ERC20 token payments
@@ -571,19 +592,83 @@ export function useSendPayment() {
         console.log('Amount in token units:', amountWei.toString())
         
         // Check token balance before sending
-        const tokenBalance = await smartWalletService.getTokenBalance(smartWalletAddress, userAddress, tokenAddress)
+        const tokenBalance = await smartWalletService.getTokenBalance(smartWalletAddress, tokenAddress, userAddress)
         if (tokenBalance < amountWei) {
           const formattedBalance = formatUnits(tokenBalance, tokenDecimals)
           throw new Error(`Insufficient ${token} balance. You have ${formattedBalance} ${token}, but trying to send ${amount} ${token}`)
         }
         
-        txHash = await smartWalletService.sendTokenPayment(
-          smartWalletAddress,
-          identifier,
-          tokenAddress,
-          amountWei,
-          userAddress
-        )
+        if (isDirectPayment) {
+          console.log('Sending direct token payment to address:', recipient)
+          
+          // Check if recipient is the same as sender
+          if (recipient.toLowerCase() === userAddress.toLowerCase()) {
+            throw new Error(`Cannot send payment to yourself`)
+          }
+          
+          // Check if recipient is the smart wallet contract itself
+          if (recipient.toLowerCase() === smartWalletAddress.toLowerCase()) {
+            throw new Error(`Cannot send payment to the smart wallet contract`)
+          }
+          
+          txHash = await smartWalletService.sendDirectTokenPayment(
+            smartWalletAddress,
+            recipient as Address,
+            tokenAddress,
+            amountWei,
+            userAddress
+          )
+        } else {
+          console.log('Sending identifier-based token payment to:', recipient)
+          
+          // Check if recipient exists in UserRegistry
+          try {
+            const recipientWallet = await smartWalletService.getWalletByIdentifier(recipient)
+            console.log('Recipient wallet address:', recipientWallet)
+            
+            if (recipientWallet === '0x0000000000000000000000000000000000000000') {
+              throw new Error(`Recipient identifier "${recipient}" is not registered in UserRegistry`)
+            }
+            
+            // Check if recipient is the same as sender
+            if (recipientWallet.toLowerCase() === userAddress.toLowerCase()) {
+              throw new Error(`Cannot send payment to yourself`)
+            }
+            
+            // Check if recipient is the smart wallet contract itself
+            if (recipientWallet.toLowerCase() === smartWalletAddress.toLowerCase()) {
+              throw new Error(`Cannot send payment to the smart wallet contract`)
+            }
+            
+            console.log('Recipient validation passed')
+          } catch (error) {
+            console.error('Error checking recipient:', error)
+            throw new Error(`Failed to verify recipient: ${error instanceof Error ? error.message : 'Unknown error'}`)
+          }
+          
+          // Check if user has any identifiers to prevent self-payment
+          try {
+            const userIdentifiers = await smartWalletService.getIdentifiersByWallet(userAddress)
+            console.log('User identifiers:', userIdentifiers)
+            
+            if (userIdentifiers.includes(recipient)) {
+              throw new Error(`Cannot send payment to your own identifier "${recipient}"`)
+            }
+            
+            console.log('Self-payment check passed')
+          } catch (error) {
+            console.error('Error checking user identifiers:', error)
+            console.warn('Could not verify user identifiers, proceeding with caution')
+          }
+          
+          txHash = await smartWalletService.sendTokenPayment(
+            smartWalletAddress,
+            recipient,
+            tokenAddress,
+            amountWei,
+            userAddress
+          )
+        }
         console.log('Token payment transaction hash:', txHash)
       }
 

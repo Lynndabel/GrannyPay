@@ -3,10 +3,10 @@ import SmartWalletArtifact from '../../../../smart-contract/src/artifacts/contra
 import WalletFactoryArtifact from '../../../../smart-contract/src/artifacts/contracts/WalletFactory.sol/WalletFactory.json'
 import PaymentProcessorArtifact from '../../../../smart-contract/src/artifacts/contracts/PaymentProcessor.sol/PaymentProcessor.json'
 
-export const UserRegistryABI = UserRegistryArtifact.abi as const
-export const SmartWalletABI = SmartWalletArtifact.abi as const
-export const WalletFactoryABI = WalletFactoryArtifact.abi as const
-export const PaymentProcessorABI = PaymentProcessorArtifact.abi as const
+export const UserRegistryABI = UserRegistryArtifact.abi
+export const SmartWalletABI = SmartWalletArtifact.abi
+export const WalletFactoryABI = WalletFactoryArtifact.abi
+export const PaymentProcessorABI = PaymentProcessorArtifact.abi
 
 // Minimal ERC20 ABI for approvals/balances
 export const ERC20ABI = [

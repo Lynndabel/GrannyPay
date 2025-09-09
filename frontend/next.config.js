@@ -9,7 +9,7 @@ const nextConfig = {
     },
     // Environment variables
     env: {
-      NEXT_PUBLIC_APP_NAME: 'PayFlow',
+      NEXT_PUBLIC_APP_NAME: 'EaziPay',
       NEXT_PUBLIC_APP_DESCRIPTION: 'Send crypto using phone numbers',
       NEXT_PUBLIC_NETWORK_NAME: 'Somnia Testnet',
       NEXT_PUBLIC_CHAIN_ID: '50312',

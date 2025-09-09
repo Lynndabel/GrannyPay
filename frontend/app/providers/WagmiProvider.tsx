@@ -48,7 +48,7 @@ const { chains, publicClient, webSocketPublicClient } = configureChains(
 )
 
 const { wallets } = getDefaultWallets({
-  appName: 'PayFlow',
+  appName: 'EaziPay',
   projectId: process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID || 'default-project-id',
   chains,
 })

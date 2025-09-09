@@ -10,22 +10,22 @@ import WalletEventListener from './providers/WalletEventListener'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'PayFlow - Phone Number Payments',
+  title: 'EaziPay - Phone Number Payments',
   description: 'Send crypto using phone numbers. The future of payments is here.',
   keywords: ['crypto', 'payments', 'phone numbers', 'blockchain', 'web3', 'somnia'],
-  authors: [{ name: 'PayFlow Team' }],
-  creator: 'PayFlow Team',
+  authors: [{ name: 'EaziPay Team' }],
+  creator: 'EaziPay Team',
   openGraph: {
-    title: 'PayFlow - Phone Number Payments',
+    title: 'EaziPay - Phone Number Payments',
     description: 'Send crypto using phone numbers. The future of payments is here.',
-    url: 'https://payflow.com',
-    siteName: 'PayFlow',
+    url: 'https://eazipay.com',
+    siteName: 'EaziPay',
     images: [
       {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'PayFlow - Phone Number Payments',
+        alt: 'EaziPay - Phone Number Payments',
       },
     ],
     locale: 'en_US',

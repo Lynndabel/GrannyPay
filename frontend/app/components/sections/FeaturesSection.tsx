@@ -171,7 +171,7 @@ export function FeaturesSection() {
               }}
             >
               <p className="text-xl text-gray-300">
-                Built for the future of finance. PayFlow combines the best of traditional banking 
+                Built for the future of finance. EaziPay combines the best of traditional banking 
                 with the power of decentralized technology.
               </p>
             </motion.div>

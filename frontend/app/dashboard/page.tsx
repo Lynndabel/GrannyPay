@@ -121,7 +121,7 @@ export default function DashboardPage() {
                 <div className="w-10 h-10 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
                   <Wallet className="w-6 h-6 text-white" />
                 </div>
-                <h2 className="text-xl font-bold text-white">PayFlow</h2>
+                <h2 className="text-xl font-bold text-white">EaziPay</h2>
               </motion.div>
             )}
             <button

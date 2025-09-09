@@ -200,7 +200,7 @@ export default function HowItWorks() {
               </span>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
                 <span className="bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                  How PayFlow
+                  How EaziPay
                 </span>
                 <br />
                 <span className="bg-gradient-to-r from-gold-400 to-gold-500 bg-clip-text text-transparent text-shadow-gold">
@@ -208,7 +208,7 @@ export default function HowItWorks() {
                 </span>
               </h1>
               <p className="text-xl sm:text-2xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                Learn how PayFlow revolutionizes crypto payments with phone number transactions. 
+                Learn how EaziPay revolutionizes crypto payments with phone number transactions. 
                 First deploy your smart wallet, then register identifiers to start flowing crypto instantly.
                 No more copying wallet addresses or worrying about typos.
               </p>
@@ -226,7 +226,7 @@ export default function HowItWorks() {
               <div className="bg-dark-900 rounded-2xl aspect-video overflow-hidden">
                 <iframe
                   src="https://www.loom.com/embed/aca09b6274554307b2e6c24824059a3d?sid=dc892ca1-f919-4100-a11b-b55652a71352"
-                  title="PayFlow Demo"
+                  title="EaziPay Demo"
                   className="w-full h-full rounded-2xl"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -378,7 +378,7 @@ export default function HowItWorks() {
                 </span>
                 <br />
                 <span className="bg-gradient-to-r from-gold-400 to-gold-500 bg-clip-text text-transparent">
-                  PayFlow?
+                  EaziPay?
                 </span>
               </h2>
               <p className="text-xl text-gray-300 max-w-3xl mx-auto">
@@ -439,7 +439,7 @@ export default function HowItWorks() {
                 </span>
               </h2>
               <p className="text-xl text-gray-300">
-                Everything you need to know about PayFlow and phone number payments.
+                Everything you need to know about EaziPay and phone number payments.
               </p>
             </motion.div>
           </div>
