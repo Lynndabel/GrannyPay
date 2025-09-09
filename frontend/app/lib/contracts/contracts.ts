@@ -456,6 +456,84 @@ export class SmartWalletService {
     }
   }
 
+  async sendDirectPayment(
+    walletAddress: Address,
+    recipientAddress: Address,
+    amount: bigint,
+    account: Address
+  ) {
+    console.log('SmartWalletService.sendDirectPayment called with:', {
+      walletAddress,
+      recipientAddress,
+      amount: amount.toString(),
+      account
+    })
+    
+    const walletClient = getWalletClient()
+    if (!walletClient) throw new Error('Wallet not connected')
+
+    try {
+      console.log('Simulating direct payment contract call...')
+      const { request } = await publicClient.simulateContract({
+        address: walletAddress,
+        abi: SmartWalletABI,
+        functionName: 'sendDirectPayment',
+        args: [recipientAddress, amount],
+        account,
+      })
+      console.log('Direct payment contract simulation successful:', request)
+
+      console.log('Writing direct payment contract transaction...')
+      const txHash = await walletClient.writeContract(request)
+      console.log('Direct payment transaction written successfully:', txHash)
+      
+      return txHash
+    } catch (error) {
+      console.error('Error in sendDirectPayment:', error)
+      throw error
+    }
+  }
+
+  async sendDirectTokenPayment(
+    walletAddress: Address,
+    recipientAddress: Address,
+    tokenAddress: Address,
+    amount: bigint,
+    account: Address
+  ) {
+    console.log('SmartWalletService.sendDirectTokenPayment called with:', {
+      walletAddress,
+      recipientAddress,
+      tokenAddress,
+      amount: amount.toString(),
+      account
+    })
+    
+    const walletClient = getWalletClient()
+    if (!walletClient) throw new Error('Wallet not connected')
+
+    try {
+      console.log('Simulating direct token payment contract call...')
+      const { request } = await publicClient.simulateContract({
+        address: walletAddress,
+        abi: SmartWalletABI,
+        functionName: 'sendDirectTokenPayment',
+        args: [recipientAddress, tokenAddress, amount],
+        account,
+      })
+      console.log('Direct token payment contract simulation successful:', request)
+
+      console.log('Writing direct token payment contract transaction...')
+      const txHash = await walletClient.writeContract(request)
+      console.log('Direct token payment transaction written successfully:', txHash)
+      
+      return txHash
+    } catch (error) {
+      console.error('Error in sendDirectTokenPayment:', error)
+      throw error
+    }
+  }
+
   async deposit(walletAddress: Address, amount: bigint, account: Address) {
     const walletClient = getWalletClient()
     if (!walletClient) throw new Error('Wallet not connected')

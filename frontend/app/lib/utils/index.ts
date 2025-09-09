@@ -1,4 +1,5 @@
 import { type ClassValue, clsx } from 'clsx'
+import { isAddress } from 'viem'
 
 /**
  * Utility function to combine class names with clsx
@@ -58,7 +59,11 @@ export function formatCrypto(amount: number | string, symbol: string): string {
  * Validate Ethereum address
  */
 export function isValidAddress(address: string): boolean {
-  return /^0x[a-fA-F0-9]{40}$/.test(address)
+  try {
+    return isAddress(address)
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -327,5 +332,74 @@ export const analytics = {
       console.log('Page View:', pageName, properties)
     }
     // TODO: Implement actual page tracking
+  }
+}
+
+/**
+ * Payment recipient detection and validation
+ */
+
+// Detect recipient type from input
+export function detectRecipientType(input: string): 'address' | 'phone' | 'username' | 'unknown' {
+  if (!input || input.trim() === '') return 'unknown'
+  
+  const trimmed = input.trim()
+  
+  // Check if it's a valid Ethereum address
+  if (isValidAddress(trimmed)) {
+    return 'address'
+  }
+  
+  // Check if it's a phone number (starts with + or is all digits)
+  if (trimmed.startsWith('+') || /^\d+$/.test(trimmed)) {
+    return 'phone'
+  }
+  
+  // Check if it's a username (contains letters, numbers, underscores, no spaces)
+  if (/^[a-zA-Z0-9_]+$/.test(trimmed) && !/^\d+$/.test(trimmed)) {
+    return 'username'
+  }
+  
+  return 'unknown'
+}
+
+// Format recipient for display
+export function formatRecipientDisplay(recipient: string, type: 'address' | 'phone' | 'username' | 'unknown'): string {
+  switch (type) {
+    case 'address':
+      return formatAddress(recipient, 6)
+    case 'phone':
+    case 'username':
+      return recipient
+    default:
+      return recipient
+  }
+}
+
+// Get appropriate icon for recipient type
+export function getRecipientIcon(type: 'address' | 'phone' | 'username' | 'unknown'): string {
+  switch (type) {
+    case 'address':
+      return '🏦'
+    case 'phone':
+      return '📱'
+    case 'username':
+      return '👤'
+    default:
+      return '❓'
+  }
+}
+
+// Validate recipient based on type
+export function validateRecipient(recipient: string, type: 'address' | 'phone' | 'username' | 'unknown'): string | null {
+  switch (type) {
+    case 'address':
+      return isValidAddress(recipient) ? null : 'Invalid wallet address'
+    case 'phone':
+      return isValidPhoneNumber(recipient) ? null : 'Invalid phone number format'
+    case 'username':
+      return isValidUsername(recipient) ? null : 'Invalid username format'
+    default:
+      return 'Invalid recipient format'
   }
 }

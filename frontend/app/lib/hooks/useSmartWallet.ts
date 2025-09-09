@@ -6,6 +6,7 @@ import { smartWalletService } from '@/lib/contracts/contracts'
 import { getPrices, formatFiat } from '@/lib/prices/priceService'
 import toast from 'react-hot-toast'
 import { getTokenAddress } from '@/lib/contracts/address'
+import { isValidAddress } from '@/lib/utils'
 
 // Types
 export interface TokenBalance {
@@ -416,9 +417,10 @@ export function useSendPayment() {
   const [loading, setLoading] = useState(false)
 
   const sendPayment = useCallback(async (
-    identifier: string,
+    recipient: string,
     amount: string,
-    token: 'ETH' | 'STT' | 'USDC' | 'USDT' | string = 'ETH'
+    token: 'ETH' | 'STT' | 'USDC' | 'USDT' | string = 'ETH',
+    recipientType?: 'address' | 'phone' | 'username'
   ) => {
     if (!userAddress || !smartWalletAddress) throw new Error('Wallet not initialized')
 
@@ -431,15 +433,27 @@ export function useSendPayment() {
 
       if (isNative) {
         const amountWei = parseEther(amount)
-        txHash = await smartWalletService.sendPayment(
-          smartWalletAddress,
-          identifier,
-          amountWei,
-          userAddress
-        )
+        
+        // Check if recipient is an address or identifier
+        if (recipientType === 'address' || isValidAddress(recipient)) {
+          // Send direct payment to external wallet address
+          txHash = await smartWalletService.sendDirectPayment(
+            smartWalletAddress,
+            recipient as Address,
+            amountWei,
+            userAddress
+          )
+        } else {
+          // Send payment using identifier (phone/username)
+          txHash = await smartWalletService.sendPayment(
+            smartWalletAddress,
+            recipient,
+            amountWei,
+            userAddress
+          )
+        }
       } else {
-        // Token payments: resolve token address and decimals, then call sendTokenPayment
-        // Supports USDC and USDT (and any token passed that exists in address map)
+        // Token payments: resolve token address and decimals
         let tokenAddress: Address
         try {
           tokenAddress = getTokenAddress(token as 'USDC' | 'USDT') as Address
@@ -451,13 +465,26 @@ export function useSendPayment() {
         const decimals = await smartWalletService.tokenDecimals(tokenAddress)
         const amountUnits = parseUnits(amount, decimals)
 
-        txHash = await smartWalletService.sendTokenPayment(
-          smartWalletAddress,
-          identifier,
-          tokenAddress,
-          amountUnits,
-          userAddress
-        )
+        // Check if recipient is an address or identifier
+        if (recipientType === 'address' || isValidAddress(recipient)) {
+          // Send direct token payment to external wallet address
+          txHash = await smartWalletService.sendDirectTokenPayment(
+            smartWalletAddress,
+            recipient as Address,
+            tokenAddress,
+            amountUnits,
+            userAddress
+          )
+        } else {
+          // Send token payment using identifier (phone/username)
+          txHash = await smartWalletService.sendTokenPayment(
+            smartWalletAddress,
+            recipient,
+            tokenAddress,
+            amountUnits,
+            userAddress
+          )
+        }
       }
 
       await smartWalletService.waitForTransaction(txHash)

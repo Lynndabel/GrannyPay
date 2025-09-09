@@ -276,8 +276,8 @@ contract SmartWallet is ReentrancyGuard {
     }
 
     /**
-     * @dev Send direct ETH payment to address (fallback)
-     * @param recipient Recipient address
+     * @dev Send direct ETH payment to external wallet address
+     * @param recipient External wallet address
      * @param amount Amount to send
      */
     function sendDirectPayment(address recipient, uint256 amount) 
@@ -290,8 +290,20 @@ contract SmartWallet is ReentrancyGuard {
         require(recipient != address(this), "Cannot send to contract");
         require(balances[msg.sender] >= amount, "Insufficient balance");
         
+        uint256 fee = (feeBps > 0 && feeRecipient != address(0)) ? (amount * feeBps) / 10_000 : 0;
+        uint256 net = amount - fee;
+        
+        // Deduct full amount from sender's internal balance
         balances[msg.sender] -= amount;
-        balances[recipient] += amount;
+        
+        // Send ETH directly to external wallet
+        (bool success, ) = payable(recipient).call{value: net}("");
+        require(success, "External transfer failed");
+        
+        // Handle fee internally (kept in this wallet's ledger for feeRecipient)
+        if (fee > 0) {
+            balances[feeRecipient] += fee;
+        }
         
         // Record payment history
         Payment memory payment = Payment({
@@ -304,10 +316,54 @@ contract SmartWallet is ReentrancyGuard {
         });
         
         sentPayments[msg.sender].push(payment);
-        receivedPayments[recipient].push(payment);
         
         emit PaymentSent(msg.sender, recipient, amount, "");
-        emit PaymentReceived(msg.sender, recipient, amount);
+    }
+
+    /**
+     * @dev Send direct ERC20 token payment to external wallet address
+     * @param recipient External wallet address
+     * @param token Token contract address
+     * @param amount Amount to send
+     */
+    function sendDirectTokenPayment(address recipient, address token, uint256 amount) 
+        external 
+        validAmount(amount) 
+        nonReentrant 
+    {
+        require(recipient != address(0), "Invalid recipient address");
+        require(token != address(0), "Invalid token address");
+        require(recipient != msg.sender, "Cannot send to yourself");
+        require(recipient != address(this), "Cannot send to contract");
+        require(tokenBalances[msg.sender][token] >= amount, "Insufficient token balance");
+        
+        uint256 fee = (feeBps > 0 && feeRecipient != address(0)) ? (amount * feeBps) / 10_000 : 0;
+        uint256 net = amount - fee;
+        
+        // Deduct from sender's token internal balance
+        tokenBalances[msg.sender][token] -= amount;
+        
+        // Transfer tokens directly to external wallet
+        IERC20(token).safeTransfer(recipient, net);
+        
+        // Handle fee internally
+        if (fee > 0) {
+            tokenBalances[feeRecipient][token] += fee;
+        }
+        
+        // Record payment history
+        Payment memory payment = Payment({
+            from: msg.sender,
+            to: recipient,
+            amount: amount,
+            token: token,
+            identifier: "",
+            timestamp: block.timestamp
+        });
+        
+        sentPayments[msg.sender].push(payment);
+        
+        emit TokenPaymentSent(msg.sender, recipient, token, amount, "");
     }
 
     /**

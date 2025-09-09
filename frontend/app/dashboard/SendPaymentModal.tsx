@@ -10,6 +10,7 @@ import { useSendPayment, useUserIdentifiers, useWalletBalances } from '@/hooks/u
 import { toast } from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
 import Spinner from '@/components/ui/Spinner'
+import { detectRecipientType, validateRecipient, getRecipientIcon, formatRecipientDisplay } from '@/lib/utils'
 
 interface SendPaymentModalProps {
   onClose: () => void
@@ -23,6 +24,13 @@ const sendPaymentSchema = z.object({
   ),
   token: z.enum(['STT', 'USDC', 'USDT']),
   message: z.string().optional()
+}).refine((data) => {
+  const recipientType = detectRecipientType(data.recipient)
+  const validationError = validateRecipient(data.recipient, recipientType)
+  return !validationError
+}, {
+  message: 'Invalid recipient format',
+  path: ['recipient']
 })
 
 type SendPaymentForm = z.infer<typeof sendPaymentSchema>
@@ -42,7 +50,7 @@ const recentRecipients = [
 
 export function SendPaymentModal({ onClose }: SendPaymentModalProps) {
   const [step, setStep] = useState<'form' | 'confirm' | 'sending' | 'success'>('form')
-  const [recipientType, setRecipientType] = useState<'phone' | 'username'>('phone')
+  const [recipientType, setRecipientType] = useState<'address' | 'phone' | 'username' | 'unknown'>('unknown')
   const [selectedToken, setSelectedToken] = useState(tokens[0])
   const [estimatedGas, setEstimatedGas] = useState('0.0023')
   const { sendPayment, loading: sending } = useSendPayment()
@@ -71,7 +79,7 @@ export function SendPaymentModal({ onClose }: SendPaymentModalProps) {
   }
 
   // Enhanced validation for recipient
-  const validateRecipient = (recipient: string) => {
+  const validateRecipientInput = (recipient: string) => {
     if (isOwnIdentifier(recipient)) {
       return 'Cannot send payment to your own identifier'
     }
@@ -88,12 +96,9 @@ export function SendPaymentModal({ onClose }: SendPaymentModalProps) {
     }
   }, [watchedValues.amount, watchedValues.recipient])
 
-  const detectRecipientType = (value: string) => {
-    if (value.startsWith('+') || /^\d+$/.test(value)) {
-      setRecipientType('phone')
-    } else {
-      setRecipientType('username')
-    }
+  const handleRecipientChange = (value: string) => {
+    const detectedType = detectRecipientType(value)
+    setRecipientType(detectedType)
   }
 
   const onSubmit = async (data: SendPaymentForm) => {
@@ -110,7 +115,12 @@ export function SendPaymentModal({ onClose }: SendPaymentModalProps) {
 
     setStep('sending')
     try {
-      await sendPayment(watchedValues.recipient, watchedValues.amount, selectedToken.symbol)
+      await sendPayment(
+        watchedValues.recipient, 
+        watchedValues.amount, 
+        selectedToken.symbol,
+        recipientType as 'address' | 'phone' | 'username'
+      )
       
       // Refresh balances after successful payment
       await refreshBalances()
@@ -179,6 +189,10 @@ export function SendPaymentModal({ onClose }: SendPaymentModalProps) {
                     <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
                       {recipientType === 'phone' ? (
                         <Smartphone className="w-5 h-5 text-gray-400" />
+                      ) : recipientType === 'address' ? (
+                        <User className="w-5 h-5 text-gray-400" />
+                      ) : recipientType === 'username' ? (
+                        <User className="w-5 h-5 text-gray-400" />
                       ) : (
                         <User className="w-5 h-5 text-gray-400" />
                       )}
@@ -186,9 +200,14 @@ export function SendPaymentModal({ onClose }: SendPaymentModalProps) {
                     <input
                       {...register('recipient')}
                       type="text"
-                      placeholder={recipientType === 'phone' ? '+1234567890' : '@username'}
+                      placeholder={
+                        recipientType === 'phone' ? '+1234567890' : 
+                        recipientType === 'address' ? '0x...' : 
+                        recipientType === 'username' ? '@username' : 
+                        'Phone, username, or wallet address'
+                      }
                       onChange={(e) => {
-                        detectRecipientType(e.target.value)
+                        handleRecipientChange(e.target.value)
                         register('recipient').onChange(e)
                       }}
                       className="w-full pl-12 pr-4 py-3 bg-dark-700/50 border border-dark-600 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 rounded-lg text-white placeholder-gray-400 transition-all duration-200"
@@ -196,6 +215,17 @@ export function SendPaymentModal({ onClose }: SendPaymentModalProps) {
                   </div>
                   {errors.recipient && (
                     <p className="mt-1 text-sm text-red-400">{errors.recipient.message}</p>
+                  )}
+                  
+                  {/* Recipient type indicator */}
+                  {watchedValues.recipient && recipientType !== 'unknown' && (
+                    <div className="mt-2 p-2 bg-dark-700/30 border border-dark-600/50 rounded-lg">
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm text-gray-400">
+                          {getRecipientIcon(recipientType)} Sending to {recipientType === 'address' ? 'external wallet' : recipientType === 'phone' ? 'phone number' : 'username'}
+                        </span>
+                      </div>
+                    </div>
                   )}
                   
                   {/* Self-payment warning */}
@@ -349,10 +379,16 @@ export function SendPaymentModal({ onClose }: SendPaymentModalProps) {
                       <div className="flex items-center space-x-2">
                         {recipientType === 'phone' ? (
                           <Smartphone className="w-4 h-4 text-gray-400" />
+                        ) : recipientType === 'address' ? (
+                          <User className="w-4 h-4 text-gray-400" />
+                        ) : recipientType === 'username' ? (
+                          <User className="w-4 h-4 text-gray-400" />
                         ) : (
                           <User className="w-4 h-4 text-gray-400" />
                         )}
-                        <span className="text-sm text-white">{watchedValues.recipient}</span>
+                        <span className="text-sm text-white">
+                          {formatRecipientDisplay(watchedValues.recipient, recipientType)}
+                        </span>
                       </div>
                     </div>
                     <div className="flex justify-between items-center">

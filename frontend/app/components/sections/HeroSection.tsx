@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { useAccount } from 'wagmi'
@@ -8,6 +8,11 @@ import { ArrowRight, Smartphone, Zap, Shield } from 'lucide-react'
 
 export function HeroSection() {
   const { isConnected } = useAccount()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -110,7 +115,7 @@ export function HeroSection() {
             className="flex flex-col sm:flex-row gap-4 justify-center items-center"
           >
             <Link
-              href={isConnected ? "/dashboard" : "/how-it-works"}
+              href={mounted && isConnected ? "/dashboard" : "/how-it-works"}
               className="group relative"
             >
               <motion.button
@@ -118,7 +123,7 @@ export function HeroSection() {
                 whileTap={{ scale: 0.98 }}
                 className="px-8 py-4 bg-gradient-to-r from-gold-600 to-gold-700 hover:from-gold-500 hover:to-gold-600 text-white font-semibold rounded-xl shadow-gold hover:shadow-gold-lg transition-all duration-300 flex items-center space-x-2"
               >
-                <span>{isConnected ? "Open Dashboard" : "Get Started"}</span>
+                <span>{mounted && isConnected ? "Open Dashboard" : "Get Started"}</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
               </motion.button>
             </Link>
