@@ -208,7 +208,7 @@ export function WalletOverview({ onDeposit }: WalletOverviewProps) {
           whileTap={{ scale: 0.95 }}
           onClick={handleCreateWallet}
           disabled={creatingWallet || !hasEnoughGas}
-          className="px-16 py-8 bg-green-500 hover:bg-green-400 disabled:bg-gray-500 text-white text-3xl font-bold rounded-2xl transition-all duration-200 disabled:cursor-not-allowed mx-auto"
+          className="px-16 py-8 bg-gradient-to-r from-gold-600 to-gold-700 hover:from-gold-500 hover:to-gold-600 disabled:bg-gray-500 text-white text-3xl font-bold rounded-2xl transition-all duration-200 disabled:cursor-not-allowed mx-auto shadow-gold hover:shadow-gold-lg"
         >
           {creatingWallet ? (
             <>
