@@ -42,7 +42,7 @@ export function Button({
     <button
       className={`${base} ${variantClasses[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       disabled={disabled || loading}
-      aria-busy={loading}
+      {...(loading && { 'aria-busy': 'true' })}
       {...rest}
     >
       {loading && <Spinner className="mr-2" />}

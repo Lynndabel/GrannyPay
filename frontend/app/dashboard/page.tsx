@@ -198,6 +198,7 @@ export default function DashboardPage() {
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="lg:hidden p-2 hover:bg-dark-700/50 rounded-lg transition-colors"
+              aria-label="Toggle sidebar"
             >
               <Menu className="w-6 h-6 text-gray-400" />
             </button>
