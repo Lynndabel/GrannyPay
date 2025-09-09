@@ -25,75 +25,33 @@ interface QuickActionsProps {
 const actions = [
   {
     id: 'send',
-    title: 'Send Payment',
-    description: 'Send crypto using phone numbers',
+    title: 'Send Money',
+    description: 'Send money using phone numbers',
     icon: Send,
-    color: 'from-primary-500 to-primary-600',
-    bgColor: 'bg-primary-500/10',
-    borderColor: 'border-primary-500/20',
-    hoverColor: 'hover:border-primary-400/40'
+    color: 'bg-gradient-to-r from-gold-600 to-gold-700 hover:from-gold-500 hover:to-gold-600',
+    textColor: 'text-white'
   },
   {
     id: 'deposit',
-    title: 'Deposit Funds',
-    description: 'Add money to your wallet',
+    title: 'Add Money',
+    description: 'Put money into your account',
     icon: ArrowDownToLine,
-    color: 'from-accent-500 to-accent-600',
-    bgColor: 'bg-accent-500/10',
-    borderColor: 'border-accent-500/20',
-    hoverColor: 'hover:border-accent-400/40'
+    color: 'bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-500 hover:to-primary-600',
+    textColor: 'text-white'
   },
   {
     id: 'withdraw',
-    title: 'Withdraw',
-    description: 'Move funds to external wallet',
+    title: 'Take Out Money',
+    description: 'Move money to your bank',
     icon: ArrowUpFromLine,
-    color: 'from-secondary-500 to-secondary-600',
-    bgColor: 'bg-secondary-500/10',
-    borderColor: 'border-secondary-500/20',
-    hoverColor: 'hover:border-secondary-400/40'
-  },
-  {
-    id: 'batch',
-    title: 'Batch Payment',
-    description: 'Send to multiple recipients',
-    icon: Users,
-    color: 'from-purple-500 to-pink-500',
-    bgColor: 'bg-purple-500/10',
-    borderColor: 'border-purple-500/20',
-    hoverColor: 'hover:border-purple-400/40'
-  },
-  {
-    id: 'schedule',
-    title: 'Schedule Payment',
-    description: 'Set up recurring transfers',
-    icon: Clock,
-    color: 'from-orange-500 to-red-500',
-    bgColor: 'bg-orange-500/10',
-    borderColor: 'border-orange-500/20',
-    hoverColor: 'hover:border-orange-400/40'
-  },
-  {
-    id: 'request',
-    title: 'Request Payment',
-    description: 'Ask someone to pay you',
-    icon: CreditCard,
-    color: 'from-teal-500 to-cyan-500',
-    bgColor: 'bg-teal-500/10',
-    borderColor: 'border-teal-500/20',
-    hoverColor: 'hover:border-teal-400/40'
+    color: 'bg-gradient-to-r from-secondary-600 to-secondary-700 hover:from-secondary-500 hover:to-secondary-600',
+    textColor: 'text-white'
   }
 ]
 
 export function QuickActions({ onSend, onDeposit, onWithdraw, onBatch, onSchedule, onRequest }: QuickActionsProps) {
 
   const handleActionClick = (actionId: string) => {
-    // Show "Coming soon" for disabled features
-    if (['batch', 'schedule', 'request'].includes(actionId)) {
-      toast.success('🚀 Coming soon! This feature is currently under development.')
-      return
-    }
-
     switch (actionId) {
       case 'send':
         onSend()
@@ -121,53 +79,37 @@ export function QuickActions({ onSend, onDeposit, onWithdraw, onBatch, onSchedul
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.1 }}
-      className="bg-dark-800/50 backdrop-blur-xl border border-dark-600 rounded-2xl p-6"
+      className="bg-gradient-to-br from-dark-800/60 to-dark-700/60 backdrop-blur-xl border-2 border-primary-500/30 rounded-3xl p-8 shadow-2xl"
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-gradient-to-r from-primary-500/20 to-secondary-500/20 rounded-lg flex items-center justify-center">
-            <Zap className="w-5 h-5 text-primary-400" />
-          </div>
-          <div>
-            <h3 className="text-xl font-semibold text-white">Quick Actions</h3>
-            <p className="text-sm text-gray-400">Fast access to common tasks</p>
-          </div>
+      <div className="text-center mb-12">
+        <div className="w-20 h-20 bg-gradient-to-r from-primary-500 to-primary-600 rounded-full flex items-center justify-center mx-auto mb-6">
+          <Zap className="w-10 h-10 text-white" />
         </div>
+        <h3 className="text-4xl font-bold text-white mb-4">What would you like to do?</h3>
+        <p className="text-xl text-gray-300">Choose an action below</p>
       </div>
 
-      {/* Actions Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Big Action Buttons */}
+      <div className="space-y-6">
         {actions.map((action, index) => {
           const Icon = action.icon
           return (
             <motion.button
               key={action.id}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: index * 0.1 }}
               whileHover={{ scale: 1.02, y: -2 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => handleActionClick(action.id)}
-              className={`group relative p-4 bg-dark-700/30 border rounded-xl transition-all duration-300 ${action.borderColor} ${action.hoverColor} hover:bg-dark-700/50`}
+              className={`w-full p-8 ${action.color} ${action.textColor} text-2xl font-bold rounded-2xl transition-all duration-300 flex items-center justify-center space-x-4 shadow-lg`}
             >
-              {/* Icon */}
-              <div className={`w-12 h-12 ${action.bgColor} rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300`}>
-                <Icon className={`w-6 h-6 bg-gradient-to-r ${action.color} bg-clip-text text-transparent`} />
-              </div>
-
-              {/* Content */}
+              <Icon className="w-10 h-10" />
               <div className="text-left">
-                <h4 className="font-semibold text-white mb-1 group-hover:text-primary-300 transition-colors">
-                  {action.title}
-                </h4>
-                <p className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">
-                  {action.description}
-                </p>
+                <div className="text-2xl font-bold">{action.title}</div>
+                <div className="text-lg opacity-90">{action.description}</div>
               </div>
-
-              {/* Hover effect overlay */}
-              <div className={`absolute inset-0 bg-gradient-to-r ${action.color} opacity-0 group-hover:opacity-5 rounded-xl transition-opacity duration-300`} />
             </motion.button>
           )
         })}
@@ -178,44 +120,24 @@ export function QuickActions({ onSend, onDeposit, onWithdraw, onBatch, onSchedul
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.4 }}
-        className="mt-6 p-4 bg-gradient-to-r from-primary-500/10 to-secondary-500/10 border border-primary-500/20 rounded-xl"
+        className="mt-12 p-8 bg-gold-500/20 border-2 border-gold-500/30 rounded-2xl text-center"
       >
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-r from-primary-500/20 to-secondary-500/20 rounded-xl flex items-center justify-center">
-            <Smartphone className="w-5 h-5 text-primary-400" />
-          </div>
-          <div className="flex-1">
-            <h4 className="font-semibold text-white mb-1">Phone Number Payments</h4>
-            <p className="text-sm text-gray-400">
-              The easiest way to send crypto - just use a phone number or username!
-            </p>
-          </div>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={onSend}
-            className="px-4 py-2 bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-500 hover:to-secondary-500 text-white text-sm font-medium rounded-lg transition-all duration-200"
-          >
-            Try Now
-          </motion.button>
+        <div className="w-16 h-16 bg-gradient-to-r from-gold-500 to-gold-600 rounded-full flex items-center justify-center mx-auto mb-6">
+          <Smartphone className="w-8 h-8 text-white" />
         </div>
+        <h4 className="text-2xl font-bold text-white mb-4">Send Money with Phone Numbers</h4>
+        <p className="text-lg text-gray-300 mb-6">
+          The easiest way to send money - just use a phone number!
+        </p>
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={onSend}
+          className="px-8 py-4 bg-gradient-to-r from-gold-600 to-gold-700 hover:from-gold-500 hover:to-gold-600 text-white text-xl font-bold rounded-xl transition-all duration-200"
+        >
+          Try It Now
+        </motion.button>
       </motion.div>
-
-      {/* Stats */}
-      <div className="mt-6 grid grid-cols-3 gap-4">
-        <div className="text-center p-3 bg-dark-700/20 rounded-lg">
-          <p className="text-2xl font-bold text-primary-400">24</p>
-          <p className="text-xs text-gray-400">Payments Sent</p>
-        </div>
-        <div className="text-center p-3 bg-dark-700/20 rounded-lg">
-          <p className="text-2xl font-bold text-accent-400">12</p>
-          <p className="text-xs text-gray-400">Payments Received</p>
-        </div>
-        <div className="text-center p-3 bg-dark-700/20 rounded-lg">
-          <p className="text-2xl font-bold text-secondary-400">5</p>
-          <p className="text-xs text-gray-400">Contacts</p>
-        </div>
-      </div>
     </motion.div>
   )
 }

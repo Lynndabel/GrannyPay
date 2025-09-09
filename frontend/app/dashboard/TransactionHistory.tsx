@@ -7,14 +7,8 @@ import {
   ArrowUpRight, 
   ArrowDownLeft, 
   ExternalLink, 
-  Filter,
-  Search,
-  Calendar,
-  Download,
-  ChevronDown,
   Smartphone,
   User,
-  Clock,
   Loader2
 } from 'lucide-react'
 import { useTransactions } from '@/hooks/useSmartWallet'
@@ -23,47 +17,28 @@ type TxStatus = 'completed' | 'pending' | 'failed'
 
 export function TransactionHistory() {
   const { transactions, loading } = useTransactions()
-  const [filterType, setFilterType] = useState<'all' | 'sent' | 'received'>('all')
-  const [searchTerm, setSearchTerm] = useState('')
-  const [showFilters, setShowFilters] = useState(false)
-
-  const filteredTransactions = transactions.filter(tx => {
-    const matchesType = filterType === 'all' || tx.type === filterType
-    const matchesSearch = tx.identifier.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         tx.token.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         tx.message?.toLowerCase().includes(searchTerm.toLowerCase())
-    return matchesType && matchesSearch
-  })
+  const [showAll, setShowAll] = useState(false)
 
   const formatTimeAgo = (date: Date) => {
     const now = new Date()
     const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60))
     
     if (diffInMinutes < 1) return 'Just now'
-    if (diffInMinutes < 60) return `${diffInMinutes}m ago`
+    if (diffInMinutes < 60) return `${diffInMinutes} minutes ago`
     
     const diffInHours = Math.floor(diffInMinutes / 60)
-    if (diffInHours < 24) return `${diffInHours}h ago`
+    if (diffInHours < 24) return `${diffInHours} hours ago`
     
     const diffInDays = Math.floor(diffInHours / 24)
-    return `${diffInDays}d ago`
+    return `${diffInDays} days ago`
   }
 
   const getStatusColor = (status: TxStatus) => {
     switch (status) {
-      case 'completed': return 'text-gold-400'
+      case 'completed': return 'text-green-400'
       case 'pending': return 'text-yellow-400'
       case 'failed': return 'text-red-400'
       default: return 'text-gray-400'
-    }
-  }
-
-  const getStatusBg = (status: TxStatus) => {
-    switch (status) {
-      case 'completed': return 'bg-gold-500/10 border-gold-500/20'
-      case 'pending': return 'bg-yellow-500/10 border-yellow-500/20'
-      case 'failed': return 'bg-red-500/10 border-red-500/20'
-      default: return 'bg-gray-500/10 border-gray-500/20'
     }
   }
 
@@ -71,177 +46,105 @@ export function TransactionHistory() {
     window.open(`https://shannon-explorer.somnia.network/tx/${txHash}`, '_blank')
   }
 
+  const displayedTransactions = showAll ? transactions : transactions.slice(0, 5)
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.2 }}
-      className="bg-dark-800/50 backdrop-blur-xl border border-dark-600 rounded-2xl p-6"
+      className="bg-gradient-to-br from-dark-800/60 to-dark-700/60 backdrop-blur-xl border-2 border-accent-500/30 rounded-3xl p-8 shadow-2xl"
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-gradient-to-r from-primary-500/20 to-secondary-500/20 rounded-lg flex items-center justify-center">
-            <History className="w-5 h-5 text-primary-400" />
-          </div>
-          <div>
-            <h3 className="text-xl font-semibold text-white">Transaction History</h3>
-            <p className="text-sm text-gray-400">{filteredTransactions.length} transactions</p>
-          </div>
+      <div className="text-center mb-12">
+        <div className="w-20 h-20 bg-gradient-to-r from-accent-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-6">
+          <History className="w-10 h-10 text-white" />
         </div>
-
-        <div className="flex items-center space-x-2">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="p-2 bg-dark-700/50 hover:bg-dark-600/50 border border-dark-600 rounded-lg transition-colors"
-          >
-            <Download className="w-4 h-4 text-gray-400" />
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setShowFilters(!showFilters)}
-            className="p-2 bg-dark-700/50 hover:bg-dark-600/50 border border-dark-600 rounded-lg transition-colors"
-          >
-            <Filter className="w-4 h-4 text-gray-400" />
-          </motion.button>
-        </div>
+        <h3 className="text-4xl font-bold text-white mb-4">Your Money History</h3>
+        <p className="text-xl text-gray-300">See all your money transactions</p>
       </div>
 
-      {/* Filters */}
-      <motion.div
-        initial={false}
-        animate={{
-          height: showFilters ? 'auto' : 0,
-          opacity: showFilters ? 1 : 0,
-        }}
-        transition={{ duration: 0.3 }}
-        className="overflow-hidden"
-      >
-        {showFilters && (
-          <div className="mb-6 p-4 bg-dark-700/30 rounded-xl border border-dark-600/50 space-y-4">
-            {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search transactions..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-dark-800/50 border border-dark-600 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 rounded-lg text-white placeholder-gray-400 transition-all duration-200"
-              />
-            </div>
-
-            {/* Filter buttons */}
-            <div className="flex space-x-2">
-              {[
-                { key: 'all', label: 'All' },
-                { key: 'sent', label: 'Sent' },
-                { key: 'received', label: 'Received' }
-              ].map((filter) => (
-                <button
-                  key={filter.key}
-                  onClick={() => setFilterType(filter.key as any)}
-                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
-                    filterType === filter.key
-                      ? 'bg-gold-500/20 text-gold-400 border border-gold-500/30'
-                      : 'bg-dark-700/50 text-gray-400 border border-dark-600 hover:bg-dark-600/50'
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </motion.div>
-
       {/* Transaction List */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         {loading ? (
-          <div className="text-center py-12">
-            <Loader2 className="w-8 h-8 text-primary-400 animate-spin mx-auto mb-3" />
-            <p className="text-gray-400">Loading transactions…</p>
+          <div className="text-center py-16">
+            <Loader2 className="w-16 h-16 text-accent-400 animate-spin mx-auto mb-6" />
+            <p className="text-2xl text-gray-300">Loading your transactions...</p>
           </div>
-        ) : filteredTransactions.length === 0 ? (
-          <div className="text-center py-12">
-            <History className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-            <h4 className="text-lg font-medium text-gray-400 mb-2">No transactions found</h4>
-            <p className="text-gray-500">
-              {searchTerm ? 'Try adjusting your search terms' : 'Your transactions will appear here'}
+        ) : displayedTransactions.length === 0 ? (
+          <div className="text-center py-16">
+            <History className="w-20 h-20 text-gray-600 mx-auto mb-6" />
+            <h4 className="text-3xl font-bold text-gray-400 mb-4">No transactions yet</h4>
+            <p className="text-xl text-gray-500">
+              Your money transactions will appear here
             </p>
           </div>
         ) : (
-          filteredTransactions.map((transaction, index) => (
+          displayedTransactions.map((transaction, index) => (
             <motion.div
               key={transaction.id}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: index * 0.1 }}
               onClick={() => openTransaction(transaction.txHash)}
-              className="group flex items-center justify-between p-4 bg-dark-700/20 hover:bg-dark-700/40 border border-dark-600/30 hover:border-dark-500/50 rounded-xl cursor-pointer transition-all duration-200"
+              className="group bg-white/10 hover:bg-white/20 border-2 border-white/20 hover:border-white/30 rounded-2xl p-6 cursor-pointer transition-all duration-200"
             >
-              <div className="flex items-center space-x-4">
-                {/* Icon */}
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                  transaction.type === 'received' 
-                    ? 'bg-gold-500/20 text-gold-400' 
-                    : 'bg-primary-500/20 text-primary-400'
-                }`}>
-                  {transaction.type === 'received' ? (
-                    <ArrowDownLeft className="w-6 h-6" />
-                  ) : (
-                    <ArrowUpRight className="w-6 h-6" />
-                  )}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-6">
+                  {/* Icon */}
+                  <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${
+                    transaction.type === 'received' 
+                      ? 'bg-gold-500/20 text-gold-400' 
+                      : 'bg-primary-500/20 text-primary-400'
+                  }`}>
+                    {transaction.type === 'received' ? (
+                      <ArrowDownLeft className="w-8 h-8" />
+                    ) : (
+                      <ArrowUpRight className="w-8 h-8" />
+                    )}
+                  </div>
+
+                  {/* Details */}
+                  <div>
+                    <div className="flex items-center space-x-3 mb-2">
+                      <span className="text-2xl font-bold text-white capitalize">
+                        {transaction.type === 'received' ? 'Received Money' : 'Sent Money'}
+                      </span>
+                      <span className={`px-3 py-1 text-lg font-bold rounded-full ${getStatusColor(transaction.status)}`}>
+                        {transaction.status}
+                      </span>
+                    </div>
+                    
+                    <div className="flex items-center space-x-3 text-lg text-gray-300">
+                      {transaction.identifierType === 'phone' ? (
+                        <Smartphone className="w-6 h-6" />
+                      ) : (
+                        <User className="w-6 h-6" />
+                      )}
+                      <span className="text-xl">{transaction.identifier}</span>
+                      <span>•</span>
+                      <span className="text-lg">{formatTimeAgo(transaction.timestamp)}</span>
+                    </div>
+
+                    {transaction.message && (
+                      <p className="text-lg text-gray-400 mt-2 italic">
+                        "{transaction.message}"
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                {/* Details */}
-                <div>
-                  <div className="flex items-center space-x-2 mb-1">
-                    <span className="font-semibold text-white capitalize">
-                      {transaction.type}
-                    </span>
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full border ${getStatusBg(transaction.status)} ${getStatusColor(transaction.status)}`}>
-                      {transaction.status}
-                    </span>
+                {/* Amount */}
+                <div className="text-right">
+                  <div className={`text-3xl font-bold mb-2 ${
+                    transaction.type === 'received' ? 'text-gold-400' : 'text-white'
+                  }`}>
+                    {transaction.type === 'received' ? '+' : '-'}{transaction.amount} {transaction.token}
                   </div>
                   
-                  <div className="flex items-center space-x-2 text-sm text-gray-400">
-                    {transaction.identifierType === 'phone' ? (
-                      <Smartphone className="w-4 h-4" />
-                    ) : (
-                      <User className="w-4 h-4" />
-                    )}
-                    <span>{transaction.identifier}</span>
-                    <span>•</span>
-                    <span>{formatTimeAgo(transaction.timestamp)}</span>
+                  <div className="flex items-center space-x-2 text-lg text-gray-400">
+                    <ExternalLink className="w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
-
-                  {transaction.message && (
-                    <p className="text-sm text-gray-500 mt-1 italic">
-                      "{transaction.message}"
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Amount & Actions */}
-              <div className="text-right">
-                <div className={`font-semibold mb-1 ${
-                  transaction.type === 'received' ? 'text-gold-400' : 'text-white'
-                }`}>
-                  {transaction.type === 'received' ? '+' : '-'}{transaction.amount} {transaction.token}
-                </div>
-                
-                <div className="flex items-center space-x-2 text-sm text-gray-400">
-                  {transaction.gasUsed && (
-                    <>
-                      <span>Gas: {transaction.gasUsed} ETH</span>
-                      <span>•</span>
-                    </>
-                  )}
-                  <ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
               </div>
             </motion.div>
@@ -249,54 +152,57 @@ export function TransactionHistory() {
         )}
       </div>
 
-      {/* Load More */}
-      {filteredTransactions.length > 0 && (
+      {/* Show More Button */}
+      {transactions.length > 5 && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="mt-6 text-center"
+          className="mt-8 text-center"
         >
-          <button className="px-6 py-3 bg-dark-700/50 hover:bg-dark-600/50 border border-dark-600 hover:border-primary-500/50 text-gray-300 hover:text-white font-medium rounded-lg transition-all duration-200">
-            Load More Transactions
+            <button 
+              onClick={() => setShowAll(!showAll)}
+              className="px-8 py-4 bg-accent-500/20 hover:bg-accent-500/30 border-2 border-accent-500/30 hover:border-accent-500/50 text-accent-200 hover:text-white text-xl font-bold rounded-2xl transition-all duration-200"
+            >
+            {showAll ? 'Show Less' : `Show All ${transactions.length} Transactions`}
           </button>
         </motion.div>
       )}
 
       {/* Summary Stats */}
-      <div className="mt-6 pt-6 border-t border-dark-600/50">
-        <div className="grid grid-cols-3 gap-4 text-center">
-          <div className="p-3 bg-dark-700/20 rounded-lg">
-            <p className="text-sm text-gray-400">Total Sent</p>
-            <p className="text-lg font-semibold text-primary-400">
-              {transactions
-                .filter(tx => tx.type === 'sent' && tx.status === 'completed')
-                .reduce((sum, tx) => sum + parseFloat(tx.amount), 0)
-                .toFixed(2)} ETH
-            </p>
-          </div>
-          
-          <div className="p-3 bg-dark-700/20 rounded-lg">
-            <p className="text-sm text-gray-400">Total Received</p>
-            <p className="text-lg font-semibold text-gold-400">
-              {transactions
-                .filter(tx => tx.type === 'received' && tx.status === 'completed')
-                .reduce((sum, tx) => sum + parseFloat(tx.amount), 0)
-                .toFixed(2)} ETH
-            </p>
-          </div>
-          
-          <div className="p-3 bg-dark-700/20 rounded-lg">
-            <p className="text-sm text-gray-400">Gas Spent</p>
-            <p className="text-lg font-semibold text-gray-300">
-              {transactions
-                .filter(tx => tx.gasUsed && tx.status === 'completed')
-                .reduce((sum, tx) => sum + parseFloat(tx.gasUsed || '0'), 0)
-                .toFixed(4)} ETH
-            </p>
+      {transactions.length > 0 && (
+        <div className="mt-12 pt-8 border-t-2 border-white/20">
+          <h4 className="text-2xl font-bold text-white text-center mb-6">Your Money Summary</h4>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="text-center p-6 bg-white/10 rounded-2xl">
+              <p className="text-lg text-gray-300 mb-2">Money Sent</p>
+              <p className="text-3xl font-bold text-primary-400">
+                {transactions
+                  .filter(tx => tx.type === 'sent' && tx.status === 'completed')
+                  .reduce((sum, tx) => sum + parseFloat(tx.amount), 0)
+                  .toFixed(2)} STT
+              </p>
+            </div>
+            
+            <div className="text-center p-6 bg-white/10 rounded-2xl">
+              <p className="text-lg text-gray-300 mb-2">Money Received</p>
+              <p className="text-3xl font-bold text-gold-400">
+                {transactions
+                  .filter(tx => tx.type === 'received' && tx.status === 'completed')
+                  .reduce((sum, tx) => sum + parseFloat(tx.amount), 0)
+                  .toFixed(2)} STT
+              </p>
+            </div>
+            
+            <div className="text-center p-6 bg-white/10 rounded-2xl">
+              <p className="text-lg text-gray-300 mb-2">Total Transactions</p>
+              <p className="text-3xl font-bold text-accent-400">
+                {transactions.length}
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </motion.div>
   )
 }
