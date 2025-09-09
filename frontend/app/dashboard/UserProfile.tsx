@@ -37,7 +37,7 @@ export function UserProfile({ onRegister }: UserProfileProps) {
   }
 
   const openExplorer = (a: string) => {
-    if (a) window.open(`https://explorer.sepolia.mantle.xyz/address/${a}`, '_blank')
+    if (a) window.open(`https://shannon-explorer.somnia.network/address/${a}`, '_blank')
   }
 
   const removeIdentifier = (id: string) => {

@@ -1,0 +1,5 @@
+{
+  "DeployPayFlow#UserRegistry": "0xB889766B1e7456cFC8C7C42D0B2AFFBDbF5f97F3",
+  "DeployPayFlow#WalletFactory": "0x3909c2d5BADf3FBd90D42CB74afF1F50468b051C",
+  "DeployPayFlow#PaymentProcessor": "0xcb9833225e624d8977351Bbb6335A324C464ff53"
+}

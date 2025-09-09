@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useAccount } from 'wagmi'
 import { useSmartWallet, useWalletBalances } from '../hooks/useSmartWallet'
 import { smartWalletService } from '@/lib/contracts/contracts'
-import { MANTLE_TESTNET_CONFIG, getExplorerAddressUrl } from '@/lib/contracts/address'
+import { SOMNIA_TESTNET_CONFIG, getExplorerAddressUrl } from '@/lib/contracts/address'
 import { parseEther } from 'viem'
 import { QRCodeSVG } from 'qrcode.react'
 import { 
@@ -53,13 +53,13 @@ export function DepositModal({ onClose }: DepositModalProps) {
 
   const openEoaInExplorer = () => {
     if (address) {
-      window.open(getExplorerAddressUrl(address, MANTLE_TESTNET_CONFIG.id), '_blank')
+      window.open(getExplorerAddressUrl(address, SOMNIA_TESTNET_CONFIG.id), '_blank')
     }
   }
 
   const openSmartWalletInExplorer = () => {
     if (smartWalletAddress) {
-      window.open(getExplorerAddressUrl(smartWalletAddress, MANTLE_TESTNET_CONFIG.id), '_blank')
+      window.open(getExplorerAddressUrl(smartWalletAddress, SOMNIA_TESTNET_CONFIG.id), '_blank')
     }
   }
 
@@ -112,7 +112,7 @@ export function DepositModal({ onClose }: DepositModalProps) {
               </div>
               <div>
                 <h2 className="text-xl font-bold text-white">Deposit Funds</h2>
-                <p className="text-sm text-gray-400">Add MNT or tokens to your smart wallet</p>
+                <p className="text-sm text-gray-400">Add STT or tokens to your smart wallet</p>
               </div>
             </div>
             <button
@@ -214,7 +214,7 @@ export function DepositModal({ onClose }: DepositModalProps) {
                   <div>
                     <h4 className="font-semibold text-yellow-300 mb-1">Important Notice</h4>
                     <p className="text-sm text-yellow-200/80">
-                      Only send funds on Mantle Sepolia Testnet (Chain ID {MANTLE_TESTNET_CONFIG.id}).
+                      Only send funds on Somnia Testnet (Chain ID {SOMNIA_TESTNET_CONFIG.id}).
                       Sending from other networks may result in loss of funds.
                     </p>
                   </div>
@@ -226,15 +226,15 @@ export function DepositModal({ onClose }: DepositModalProps) {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-gray-400">Network</span>
-                      <span className="text-white">{MANTLE_TESTNET_CONFIG.name}</span>
+                      <span className="text-white">{SOMNIA_TESTNET_CONFIG.name}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-400">Chain ID</span>
-                      <span className="text-white">{MANTLE_TESTNET_CONFIG.id}</span>
+                      <span className="text-white">{SOMNIA_TESTNET_CONFIG.id}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-400">RPC URL</span>
-                      <span className="text-white text-xs">{MANTLE_TESTNET_CONFIG.rpcUrls.default.http[0]}</span>
+                      <span className="text-white text-xs">{SOMNIA_TESTNET_CONFIG.rpcUrls.default.http[0]}</span>
                     </div>
                   </div>
                 </div>
@@ -377,7 +377,7 @@ export function DepositModal({ onClose }: DepositModalProps) {
                       step="0.0001"
                       value={amount}
                       onChange={(e) => setAmount(e.target.value)}
-                      placeholder={`Amount in ${MANTLE_TESTNET_CONFIG.nativeCurrency.symbol}`}
+                      placeholder={`Amount in ${SOMNIA_TESTNET_CONFIG.nativeCurrency.symbol}`}
                       className="flex-1 bg-dark-800/50 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"
                     />
                     <button
@@ -414,13 +414,13 @@ export function DepositModal({ onClose }: DepositModalProps) {
                       <span className="flex-shrink-0 w-5 h-5 bg-primary-500/20 text-primary-300 rounded-full flex items-center justify-center text-xs font-bold">
                         3
                       </span>
-                      <span>Make sure you are on Mantle Sepolia Testnet</span>
+                      <span>Make sure you are on Somnia Testnet</span>
                     </li>
                     <li className="flex items-start space-x-2">
                       <span className="flex-shrink-0 w-5 h-5 bg-primary-500/20 text-primary-300 rounded-full flex items-center justify-center text-xs font-bold">
                         4
                       </span>
-                      <span>Send MNT or supported tokens to this address</span>
+                      <span>Send STT or supported tokens to this address</span>
                     </li>
                   </ol>
                 </div>
@@ -430,7 +430,7 @@ export function DepositModal({ onClose }: DepositModalProps) {
                   <h4 className="font-semibold text-white mb-3">Supported Tokens</h4>
                   <div className="grid grid-cols-3 gap-3">
                     {[
-                      { symbol: 'MNT', name: 'Mantle', icon: '⟠' },
+                      { symbol: 'STT', name: 'Somnia', icon: '⟠' },
                       { symbol: 'USDC', name: 'USD Coin', icon: '💎' },
                       { symbol: 'USDT', name: 'Tether', icon: '💵' }
                     ].map((token) => (

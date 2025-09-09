@@ -34,7 +34,7 @@ const features = [
   {
     icon: Zap,
     title: 'Lightning Fast',
-    description: 'Powered by Mantle Sepolia Testnet for instant, low-cost transactions that settle in seconds.',
+    description: 'Powered by Somnia Testnet for instant, low-cost transactions that settle in seconds.',
     color: 'text-gold-400'
   },
   {

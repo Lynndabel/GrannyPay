@@ -178,14 +178,14 @@ export default function Dashboard() {
                 <h3 className="text-lg font-semibold text-white">Network Status</h3>
                 <div className="flex items-center space-x-2 px-3 py-1 bg-gold-500/10 border border-gold-500/20 rounded-full">
                   <div className="w-2 h-2 bg-gold-500 rounded-full animate-pulse" />
-                  <span className="text-gold-400 font-medium">Mantle Testnet</span>
+                  <span className="text-gold-400 font-medium">Somnia Testnet</span>
                 </div>
               </div>
 
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-gray-400">Network</span>
-                  <span className="text-sm text-white">Mantle Testnet</span>
+                  <span className="text-sm text-white">Somnia Testnet</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-gray-400">Gas Price</span>

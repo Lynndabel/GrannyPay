@@ -81,7 +81,7 @@ export function WithdrawModal({ onClose }: WithdrawModalProps) {
       const amtStr = watchedValues.amount
       const symbol = selectedToken.symbol
 
-      // Note: On Mantle, native token is MNT, but UI historically labeled as ETH.
+      // Note: On Somnia, native token is STT, but UI historically labeled as ETH.
       // We treat the first option as native withdrawal.
       if (symbol === 'ETH') {
         const amountWei = parseEther(amtStr)
@@ -242,11 +242,11 @@ export function WithdrawModal({ onClose }: WithdrawModalProps) {
                 <div className="p-3 bg-dark-700/30 rounded-lg border border-dark-600/50">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-gray-400">Estimated Gas Fee</span>
-                    <span className="text-white font-medium">{estimatedGas} MNT</span>
+                    <span className="text-white font-medium">{estimatedGas} STT</span>
                   </div>
                   <div className="flex justify-between items-center text-sm mt-1">
                     <span className="text-gray-400">Network</span>
-                    <span className="text-white">Mantle Sepolia Testnet</span>
+                    <span className="text-white">Somnia Testnet</span>
                   </div>
                 </div>
 
@@ -290,11 +290,11 @@ export function WithdrawModal({ onClose }: WithdrawModalProps) {
                   <div className="p-4 bg-dark-700/30 rounded-lg border border-dark-600/50">
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-sm text-gray-400">Gas Fee</span>
-                      <span className="text-sm text-white">{estimatedGas} MNT</span>
+                      <span className="text-sm text-white">{estimatedGas} STT</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-gray-400">Network</span>
-                      <span className="text-sm text-white">Mantle Sepolia Testnet</span>
+                      <span className="text-sm text-white">Somnia Testnet</span>
                     </div>
                   </div>
 

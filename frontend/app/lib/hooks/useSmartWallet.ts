@@ -203,15 +203,15 @@ export function useWalletBalances() {
 
       // Live prices via DefiLlama (USD quotes)
       const prices = await getPrices()
-      const mntUsd = prices.usd.mantle
+      const mntUsd = prices.usd.somnia
       const ethUsd = prices.usd.ethereum
       const mntPerEth = mntUsd / ethUsd
       
       const bal = parseFloat(ethBalanceFormatted)
       const newBalances: TokenBalance[] = [
         {
-          symbol: 'MNT',
-          name: 'Mantle',
+          symbol: 'STT',
+          name: 'Somnia',
           balance: bal.toFixed(4),
           usdValue: formatFiat(bal * mntUsd),
           change: '+0.0%', // placeholder; hook can be extended with 24h changes later
@@ -418,7 +418,7 @@ export function useSendPayment() {
   const sendPayment = useCallback(async (
     identifier: string,
     amount: string,
-    token: 'ETH' | 'MNT' | 'USDC' | 'USDT' | string = 'ETH'
+    token: 'ETH' | 'STT' | 'USDC' | 'USDT' | string = 'ETH'
   ) => {
     if (!userAddress || !smartWalletAddress) throw new Error('Wallet not initialized')
 
@@ -426,8 +426,8 @@ export function useSendPayment() {
       setLoading(true)
       let txHash: Address
 
-      // Treat MNT (Mantle native) the same as ETH path in our contract (internal ETH balance)
-      const isNative = token === 'ETH' || token === 'MNT'
+      // Treat STT (Somnia native) the same as ETH path in our contract (internal ETH balance)
+      const isNative = token === 'ETH' || token === 'STT'
 
       if (isNative) {
         const amountWei = parseEther(amount)

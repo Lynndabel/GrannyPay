@@ -1,19 +1,19 @@
 // lib/contracts.ts
 import { createPublicClient, createWalletClient, http, custom, Address } from 'viem'
-import { UserRegistryABI, SmartWalletABI, WalletFactoryABI, ERC20ABI, PaymentProcessorABI } from './abis'
+import { UserRegistryABI, SmartWalletABI, WalletFactoryABI, ERC20ABI, PaymentProcessorABI } from './abis.artifacts'
 import { 
   CONTRACT_ADDRESSES, 
-  MANTLE_TESTNET_CONFIG, 
+  SOMNIA_TESTNET_CONFIG, 
   getContractAddress,
   getExplorerUrl 
 } from './address' // Import your config
 
 // Create the chain object for viem
-export const mantleTestnetChain = MANTLE_TESTNET_CONFIG
+export const somniaTestnetChain = SOMNIA_TESTNET_CONFIG
 
 // Public client for reading
 export const publicClient = createPublicClient({
-  chain: mantleTestnetChain,
+  chain: somniaTestnetChain,
   transport: http(),
 })
 
@@ -27,7 +27,7 @@ declare global {
 export const getWalletClient = () => {
   if (typeof window !== 'undefined' && typeof window.ethereum !== 'undefined') {
     return createWalletClient({
-      chain: mantleTestnetChain,
+      chain: somniaTestnetChain,
       transport: custom(window.ethereum),
     })
   }

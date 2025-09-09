@@ -179,7 +179,7 @@ export function CTASection() {
             {
               icon: Zap,
               title: 'Lightning Fast',
-              description: 'Instant transactions powered by Mantle L2'
+              description: 'Instant transactions powered by Somnia L2'
             },
             {
               icon: Globe,

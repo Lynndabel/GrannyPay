@@ -12,7 +12,7 @@ const inter = Inter({ subsets: ['latin'] })
 export const metadata: Metadata = {
   title: 'PayFlow - Phone Number Payments',
   description: 'Send crypto using phone numbers. The future of payments is here.',
-  keywords: ['crypto', 'payments', 'phone numbers', 'blockchain', 'web3', 'mantle'],
+  keywords: ['crypto', 'payments', 'phone numbers', 'blockchain', 'web3', 'somnia'],
   authors: [{ name: 'PayFlow Team' }],
   creator: 'PayFlow Team',
   openGraph: {

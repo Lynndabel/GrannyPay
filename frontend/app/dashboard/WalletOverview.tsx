@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useSmartWallet, useWalletBalances, useUserIdentifiers } from '@/hooks/useSmartWallet'
-import { getExplorerUrl, MANTLE_TESTNET_CONFIG } from '@/lib/contracts/address'
+import { getExplorerUrl, SOMNIA_TESTNET_CONFIG } from '@/lib/contracts/address'
 
 interface WalletOverviewProps {
   onDeposit: () => void
@@ -37,7 +37,7 @@ export function WalletOverview({ onDeposit }: WalletOverviewProps) {
   const [debugInfo, setDebugInfo] = useState(false)
 
   // Check if on correct network
-  const isCorrectNetwork = chainId === MANTLE_TESTNET_CONFIG.id
+  const isCorrectNetwork = chainId === SOMNIA_TESTNET_CONFIG.id
   const hasEnoughGas = balance && parseFloat(balance.formatted) > 0.001 // Need at least 0.001 ETH for gas
 
   const copyAddress = () => {
@@ -71,12 +71,12 @@ export function WalletOverview({ onDeposit }: WalletOverviewProps) {
     }
 
     if (!isCorrectNetwork) {
-      toast.error(`Please switch to Mantle Sepolia Testnet (Chain ID: ${MANTLE_TESTNET_CONFIG.id})`)
+      toast.error(`Please switch to Somnia Testnet (Chain ID: ${SOMNIA_TESTNET_CONFIG.id})`)
       return
     }
 
     if (!hasEnoughGas) {
-      toast.error('Insufficient MNT for gas fees. Need at least 0.001 MNT')
+      toast.error('Insufficient STT for gas fees. Need at least 0.001 STT')
       return
     }
 
@@ -135,7 +135,7 @@ export function WalletOverview({ onDeposit }: WalletOverviewProps) {
           </div>
           <h2 className="text-2xl font-bold text-white mb-4">Wrong Network</h2>
           <p className="text-gray-400 mb-6">
-            Please switch to Mantle Sepolia Testnet to continue
+            Please switch to Somnia Testnet to continue
           </p>
           
           <div className="bg-dark-700/30 rounded-xl p-4 mb-6">
@@ -146,12 +146,12 @@ export function WalletOverview({ onDeposit }: WalletOverviewProps) {
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-400">Required Network:</span>
-                <span className="text-green-400">Mantle Sepolia Testnet ({MANTLE_TESTNET_CONFIG.id})</span>
+                <span className="text-green-400">Somnia Testnet ({SOMNIA_TESTNET_CONFIG.id})</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-400">RPC URL:</span>
                 <code className="text-blue-400 text-xs">
-                  {MANTLE_TESTNET_CONFIG.rpcUrls.default.http[0]}
+                  {SOMNIA_TESTNET_CONFIG.rpcUrls.default.http[0]}
                 </code>
               </div>
             </div>
@@ -161,16 +161,16 @@ export function WalletOverview({ onDeposit }: WalletOverviewProps) {
             onClick={async () => {
               try {
                 if (switchNetwork) {
-                  await switchNetwork(MANTLE_TESTNET_CONFIG.id)
+                  await switchNetwork(SOMNIA_TESTNET_CONFIG.id)
                 }
               } catch (error) {
                 console.error('Failed to switch network:', error)
-                toast.error('Please manually switch to Mantle Sepolia Testnet in your wallet')
+                toast.error('Please manually switch to Somnia Testnet in your wallet')
               }
             }}
             className="px-6 py-3 bg-gradient-to-r from-gold-600 to-gold-700 hover:from-gold-500 hover:to-gold-600 text-white font-semibold rounded-lg transition-colors duration-200"
           >
-            Switch to Mantle Sepolia Testnet
+            Switch to Somnia Testnet
           </button>
         </div>
       </motion.div>
@@ -220,7 +220,7 @@ export function WalletOverview({ onDeposit }: WalletOverviewProps) {
                 <span className="font-semibold">Low Balance Warning</span>
               </div>
               <p className="text-sm text-orange-200/80 mt-1">
-                You have {balance?.formatted || '0'} MNT. You may need more for gas fees.
+                You have {balance?.formatted || '0'} STT. You may need more for gas fees.
               </p>
             </div>
           )}

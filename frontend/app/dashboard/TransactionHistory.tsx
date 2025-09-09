@@ -68,7 +68,7 @@ export function TransactionHistory() {
   }
 
   const openTransaction = (txHash: string) => {
-    window.open(`https://explorer.testnet.mantle.xyz/tx/${txHash}`, '_blank')
+    window.open(`https://shannon-explorer.somnia.network/tx/${txHash}`, '_blank')
   }
 
   return (

@@ -21,14 +21,14 @@ const sendPaymentSchema = z.object({
     (val) => !isNaN(Number(val)) && Number(val) > 0,
     'Amount must be a valid positive number'
   ),
-  token: z.enum(['MNT', 'USDC', 'USDT']),
+  token: z.enum(['STT', 'USDC', 'USDT']),
   message: z.string().optional()
 })
 
 type SendPaymentForm = z.infer<typeof sendPaymentSchema>
 
 const tokens = [
-  { symbol: 'MNT' as const, name: 'Mantle', balance: '2.45', icon: '⟠' },
+  { symbol: 'STT' as const, name: 'Somnia', balance: '2.45', icon: '⟠' },
   { symbol: 'USDC' as const, name: 'USD Coin', balance: '1,250.00', icon: '💎' },
   { symbol: 'USDT' as const, name: 'Tether USD', balance: '500.00', icon: '💵' }
 ]
@@ -59,7 +59,7 @@ export function SendPaymentModal({ onClose }: SendPaymentModalProps) {
     resolver: zodResolver(sendPaymentSchema),
     mode: 'onChange',
     defaultValues: {
-      token: 'MNT'
+      token: 'STT'
     }
   })
 

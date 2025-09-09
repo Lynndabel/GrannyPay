@@ -1,10 +1,9 @@
 // Contract addresses deployed on Somnia Testnet
 export const CONTRACT_ADDRESSES = {
-  // Add your deployed contract addresses here
-  USER_REGISTRY: "0x...", // Replace with actual address
-  SMART_WALLET_FACTORY: "0x...", // Replace with actual address
-  SMART_WALLET_IMPLEMENTATION: "0x...", // Replace with actual address
-  PAYMENT_PROCESSOR: "0x...", // Replace with actual address
+  USER_REGISTRY: "0xB889766B1e7456cFC8C7C42D0B2AFFBDbF5f97F3",
+  SMART_WALLET_FACTORY: "0x3909c2d5BADf3FBd90D42CB74afF1F50468b051C",
+  SMART_WALLET_IMPLEMENTATION: "0x0000000000000000000000000000000000000000", // Will be set by factory
+  PAYMENT_PROCESSOR: "0xcb9833225e624d8977351Bbb6335A324C464ff53",
 }
 
 export const NETWORK_CONFIG = {
@@ -16,7 +15,7 @@ export const NETWORK_CONFIG = {
 
 // Deployment info
 export const DEPLOYMENT_INFO = {
-  deployerAddress: "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38",
+  deployerAddress: "0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38", // Update with your actual deployer address
   deployedAt: 1754125712,
   deploymentFee: "1000000000000000", // wei
   reservedUsernames: 8,

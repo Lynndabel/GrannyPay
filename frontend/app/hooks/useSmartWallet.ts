@@ -6,7 +6,6 @@ import { smartWalletService } from '@/lib/contracts/contracts'
 import { getPricesWithChange, formatFiat } from '@/lib/prices/priceService'
 
 import { getTokenAddress, getContractAddress } from '@/lib/contracts/address'
-//import { MANTLE_TESTNET_CONFIG } from '@/lib/contract/address'
 import toast from 'react-hot-toast'
 
 // Types
@@ -180,7 +179,7 @@ export function useWalletBalances() {
   
   // --- Client-side 1m change helpers ---
   type Sample = { t: number; p: number }
-  const SAMPLES_KEY = 'price_samples_mantle'
+  const SAMPLES_KEY = 'price_samples_somnia'
 
   const loadSamples = useCallback((): Sample[] => {
     try {
@@ -238,11 +237,11 @@ export function useWalletBalances() {
       
       // Live prices via DefiLlama (USD quotes + 24h change)
       const prices = await getPricesWithChange()
-      const mntUsd = prices.usd.mantle
+      const mntUsd = prices.usd.somnia
       const ethUsd = prices.usd.ethereum
       const mntPerEth = mntUsd / ethUsd
 
-      // record MNT snapshot for client-side 1m change
+      // record STT snapshot for client-side 1m change
       recordSample(mntUsd)
 
       const pct1m = computePct1m(mntUsd)
@@ -250,16 +249,16 @@ export function useWalletBalances() {
       const bal = parseFloat(ethBalanceFormatted)
       const newBalances: TokenBalance[] = [
         {
-          symbol: 'MNT',
-          name: 'Mantle',
+          symbol: 'STT',
+          name: 'Somnia',
           balance: bal.toFixed(4),
           usdValue: formatFiat(bal * mntUsd),
           change: (() => {
-            const v = pct1m ?? prices.change24hPct.mantle
+            const v = pct1m ?? prices.change24hPct.somnia
             const sign = v >= 0 ? '+' : ''
             return `${sign}${v.toFixed(1)}%`
           })(),
-          changeType: (pct1m ?? prices.change24hPct.mantle) >= 0 ? 'positive' : 'negative',
+          changeType: (pct1m ?? prices.change24hPct.somnia) >= 0 ? 'positive' : 'negative',
           color: 'from-blue-500 to-blue-600',
           valueInEth: (bal * mntPerEth).toFixed(6),
           unitPriceUsd: formatFiat(mntUsd),
@@ -411,7 +410,7 @@ export function useTransactions() {
           id: `sent-${index}`,
           type: 'sent' as const,
           amount: formatEther(payment.amount),
-          token: payment.token === '0x0000000000000000000000000000000000000000' ? 'MNT' : 'TOKEN',
+          token: payment.token === '0x0000000000000000000000000000000000000000' ? 'STT' : 'TOKEN',
           identifier: payment.identifier,
           identifierType: payment.identifier.startsWith('+') ? 'phone' as const : 'username' as const,
           timestamp: new Date(Number(payment.timestamp) * 1000),
@@ -424,7 +423,7 @@ export function useTransactions() {
           id: `received-${index}`,
           type: 'received' as const,
           amount: formatEther(payment.amount),
-          token: payment.token === '0x0000000000000000000000000000000000000000' ? 'MNT' : 'TOKEN',
+          token: payment.token === '0x0000000000000000000000000000000000000000' ? 'STT' : 'TOKEN',
           identifier: payment.identifier,
           identifierType: payment.identifier.startsWith('+') ? 'phone' as const : 'username' as const,
           timestamp: new Date(Number(payment.timestamp) * 1000),
@@ -465,7 +464,7 @@ export function useSendPayment() {
   const sendPayment = useCallback(async (
     identifier: string,
     amount: string,
-    token: 'MNT' | 'USDC' | 'USDT' = 'MNT'
+    token: 'STT' | 'USDC' | 'USDT' = 'STT'
   ) => {
     if (!userAddress || !smartWalletAddress) throw new Error('Wallet not initialized')
 
@@ -487,19 +486,19 @@ export function useSendPayment() {
       
       let txHash: Address
       
-      if (token === 'MNT') {
-        console.log('Sending MNT payment...')
+      if (token === 'STT') {
+        console.log('Sending STT payment...')
         const amountWei = parseEther(amount)
         console.log('Amount in Wei:', amountWei.toString())
-        console.log('Amount in MNT:', amount)
+        console.log('Amount in STT:', amount)
         
-        // Check MNT balance before sending
+        // Check STT balance before sending
         const balance = await smartWalletService.getBalance(smartWalletAddress, userAddress)
-        console.log('Current MNT balance in user wallet:', formatEther(balance), 'MNT')
-        console.log('Required amount:', formatEther(amountWei), 'MNT')
+        console.log('Current STT balance in user wallet:', formatEther(balance), 'STT')
+        console.log('Required amount:', formatEther(amountWei), 'STT')
         
         if (balance < amountWei) {
-          throw new Error(`Insufficient MNT balance. You have ${formatEther(balance)} MNT, but trying to send ${amount} MNT`)
+          throw new Error(`Insufficient STT balance. You have ${formatEther(balance)} STT, but trying to send ${amount} STT`)
         }
         
         console.log('User wallet balance check passed')

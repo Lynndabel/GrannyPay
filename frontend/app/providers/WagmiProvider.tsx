@@ -7,37 +7,35 @@ import { publicProvider } from 'wagmi/providers/public'
 import { jsonRpcProvider } from 'wagmi/providers/jsonRpc'
 import '@rainbow-me/rainbowkit/styles.css'
 
-// Mantle Sepolia Testnet configuration
-const mantleSepoliaTestnet = {
-  id: 5003,
-  name: 'Mantle Sepolia Testnet',
-  network: 'mantle-sepolia-testnet',
+// Somnia Testnet configuration
+const somniaTestnet = {
+  id: 50312,
+  name: 'Somnia Testnet',
+  network: 'somnia-testnet',
   nativeCurrency: {
     decimals: 18,
-    name: 'Mantle',
-    symbol: 'MNT',
+    name: 'Somnia',
+    symbol: 'STT',
   },
   rpcUrls: {
     default: {
-      http: ['https://rpc.sepolia.mantle.xyz'],
-      webSocket: ['wss://ws.sepolia.mantle.xyz'],
+      http: ['https://dream-rpc.somnia.network'],
     },
     public: {
-      http: ['https://rpc.sepolia.mantle.xyz'],
-      webSocket: ['wss://ws.sepolia.mantle.xyz'],
+      http: ['https://dream-rpc.somnia.network'],
     },
   },
   blockExplorers: {
     default: {
-      name: 'Mantle Sepolia Explorer',
-      url: 'https://explorer.sepolia.mantle.xyz',
+      name: 'Somnia Explorer',
+      url: 'https://shannon-explorer.somnia.network',
     },
   },
   testnet: true,
 }
 
 const { chains, publicClient, webSocketPublicClient } = configureChains(
-  [mantleSepoliaTestnet],
+  [somniaTestnet],
   [
     jsonRpcProvider({
       rpc: (chain) => ({

@@ -34,11 +34,11 @@ type Addresses = {
 // }
 
 const STATIC_ADDRESSES: Addresses = {
-  USER_REGISTRY: '0x0000000000000000000000000000000000000000' as `0x${string}`,
-  SMART_WALLET: '0x0000000000000000000000000000000000000000' as `0x${string}`,
-  WALLET_FACTORY: '0x0000000000000000000000000000000000000000' as `0x${string}`,
-  SMART_WALLET_IMPLEMENTATION: '0x0000000000000000000000000000000000000000' as `0x${string}`,
-  PAYMENT_PROCESSOR: '0x0000000000000000000000000000000000000000' as `0x${string}`,
+  USER_REGISTRY: '0xB889766B1e7456cFC8C7C42D0B2AFFBDbF5f97F3' as `0x${string}`,
+  SMART_WALLET: '0x0000000000000000000000000000000000000000' as `0x${string}`, // Not deployed directly
+  WALLET_FACTORY: '0x3909c2d5BADf3FBd90D42CB74afF1F50468b051C' as `0x${string}`,
+  SMART_WALLET_IMPLEMENTATION: '0x0000000000000000000000000000000000000000' as `0x${string}`, // Will be set by factory
+  PAYMENT_PROCESSOR: '0xcb9833225e624d8977351Bbb6335A324C464ff53' as `0x${string}`,
 }
 
 export const CONTRACT_ADDRESSES: Addresses = STATIC_ADDRESSES
@@ -70,8 +70,8 @@ export const CONTRACT_ADDRESSES: Addresses = STATIC_ADDRESSES
     testnet: true,
   }
   
-  // Token addresses on Mantle Sepolia
-  // TODO: Populate with verified bridged token addresses once confirmed on Mantle Sepolia explorer
+  // Token addresses on Somnia Testnet
+  // TODO: Populate with verified bridged token addresses once confirmed on Somnia Testnet explorer
   // Example:
   // USDC: '0x...' as `0x${string}`,
   // USDT: '0x...' as `0x${string}`,
@@ -84,8 +84,8 @@ export const CONTRACT_ADDRESSES: Addresses = STATIC_ADDRESSES
   // Contract deployment info
   export const DEPLOYMENT_INFO = {
     network: 'somnia-testnet',
-    deployedAt: '',
-    deployer: '',
+    deployedAt: '2025-01-08T22:35:00.000Z',
+    deployer: '0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38', // Update with your actual deployer address
     version: '1.0.0',
   } as const
   
